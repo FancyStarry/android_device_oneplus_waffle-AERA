@@ -38,11 +38,11 @@ fail() {
 
 set_stage validate-device
 case "$(getprop ro.product.device)" in
-    waffle|PJD110|CPH2573|CPH2581|CPH2583|OP595DL1|OP5929L1) ;;
+    waffle|caihong|PJD110|CPH2573|CPH2581|CPH2583|OP595DL1|OP5929L1|OPD2404|OP5D77L1) ;;
     *)
         case "$(getprop ro.product.vendor.device)" in
-            waffle|PJD110|CPH2573|CPH2581|CPH2583|OP595DL1|OP5929L1) ;;
-            *) fail "this backend is only valid on Waffle/OnePlus 12" ;;
+            waffle|caihong|PJD110|CPH2573|CPH2581|CPH2583|OP595DL1|OP5929L1|OPD2404|OP5D77L1) ;;
+            *) fail "this backend is only valid on OnePlus 12 (waffle) or OnePlus Pad Pro (caihong)" ;;
         esac
         ;;
 esac
@@ -160,9 +160,14 @@ if ! grep -q " ${stable_odm} " /proc/mounts; then
 fi
 
 set_stage bind-device-runtime
-# The TFA speaker codec requests its device-matched tuning container from ODM.
-bind_file_read_only "${odm_root}/firmware/tfa98xx.cnt" \
-    "${recovery_odm_root}/firmware/tfa98xx.cnt"
+# Device-matched speaker tuning container from ODM. OnePlus 12 uses TFA98xx;
+# caihong (OnePlus Pad Pro) uses 6x AW88261 with aw882xx_acf.bin.
+for tuning in tfa98xx.cnt aw882xx_acf.bin; do
+    if [ -f "${odm_root}/firmware/${tuning}" ]; then
+        bind_file_read_only "${odm_root}/firmware/${tuning}" \
+            "${recovery_odm_root}/firmware/${tuning}"
+    fi
+done
 bind_file_read_only \
     "${vendor_root}/etc/seccomp_policy/vendor.qti.hardware.dsp.policy" \
     "/vendor/etc/seccomp_policy/vendor.qti.hardware.dsp.policy"
@@ -357,4 +362,4 @@ set_stage start-agm
 start_init_service aera-agm-service required
 
 set_stage complete
-log_message i "Waffle AGM backend is ready"
+log_message i "AGM backend is ready"

@@ -28,11 +28,9 @@
 /bluetooth          emmc    /dev/block/bootdevice/by-name/bluetooth                             flags=slotselect;backup=1;subpartitionof=/modem
 /dsp                emmc    /dev/block/bootdevice/by-name/dsp                                   flags=slotselect;backup=1;subpartitionof=/modem
 
-# EFS partitions
-/efs1               emmc    /dev/block/bootdevice/by-name/modemst1                              flags=backup=1;display="efs"
-/efs2               emmc    /dev/block/bootdevice/by-name/modemst2                              flags=backup=1;subpartitionof=/efs1
-/efsc               emmc    /dev/block/bootdevice/by-name/fsc                                   flags=backup=1;subpartitionof=/efs1
-/efsg               emmc    /dev/block/bootdevice/by-name/fsg                                   flags=backup=1;subpartitionof=/efs1
+# EFS partitions (caihong exposes the modemst slots as nonmodemst1/nonmodemst2)
+/efs1               emmc    /dev/block/bootdevice/by-name/nonmodemst1                           flags=backup=1;display="efs"
+/efs2               emmc    /dev/block/bootdevice/by-name/nonmodemst2                           flags=backup=1;subpartitionof=/efs1
 
 # my_xxx partitions
 /my_bigball         erofs   /dev/block/bootdevice/by-name/my_bigball                            flags=slotselect;display="my_bigball";backup=1;flashimg=1

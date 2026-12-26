@@ -7,6 +7,6 @@
 
 LOCAL_PATH := $(call my-dir)
 
-ifeq ($(TARGET_DEVICE),waffle)
+ifeq ($(TARGET_DEVICE),caihong)
 include $(call all-subdir-makefiles,$(LOCAL_PATH))
 endif

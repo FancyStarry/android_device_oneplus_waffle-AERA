@@ -27,13 +27,13 @@ $(call inherit-product, vendor/twrp/config/common.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 
-# Inherit from waffle device
-$(call inherit-product, device/oneplus/waffle/device.mk)
+# Inherit from caihong device
+$(call inherit-product, device/oneplus/caihong/device.mk)
 
-PRODUCT_DEVICE := waffle
-PRODUCT_NAME := twrp_waffle
+PRODUCT_DEVICE := caihong
+PRODUCT_NAME := twrp_caihong
 PRODUCT_BRAND := oneplus
-PRODUCT_MODEL := OnePlus 12
+PRODUCT_MODEL := OnePlus Pad Pro
 PRODUCT_MANUFACTURER := oneplus
 
 PRODUCT_GMS_CLIENTID_BASE := android-oplus

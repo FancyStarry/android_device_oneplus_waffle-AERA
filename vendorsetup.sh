@@ -2,7 +2,7 @@
 # Copyright (C) 2026 AERA Recovery Project contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-FDEVICE="waffle"
+FDEVICE="caihong"
 
 aera_get_target_device() {
 local chkdev=$(echo "$BASH_SOURCE" | grep -w $FDEVICE)
@@ -43,8 +43,8 @@ if [ "$1" = "$FDEVICE" -o "$AERA_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export AERA_SETTINGS_ROOT_DIRECTORY=/data/recovery
 	export AERA_MISCELLANEOUS_ROOT_DIRECTORY=/sdcard
 
-	# For OnePlus 12
-	export TARGET_DEVICE_ALT="PJD110,CPH2573,CPH2581,CPH2583,OP595DL1,OP5929L1"
+	# For OnePlus Pad Pro (OPD2404 / OP5D77L1)
+	export TARGET_DEVICE_ALT="OPD2404,OP5D77L1"
 	export AERA_TARGET_DEVICES="$TARGET_DEVICE_ALT"
 	export AERA_USE_DMSETUP=1
 	export AERA_ENABLE_ROOT_MANAGER=1

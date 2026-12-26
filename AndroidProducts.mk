@@ -9,9 +9,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/twrp_waffle.mk
+    $(LOCAL_DIR)/twrp_caihong.mk
 
 COMMON_LUNCH_CHOICES := \
-    twrp_waffle-user \
-    twrp_waffle-userdebug \
-    twrp_waffle-eng
+    twrp_caihong-user \
+    twrp_caihong-userdebug \
+    twrp_caihong-eng

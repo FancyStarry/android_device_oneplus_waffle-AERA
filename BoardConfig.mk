@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-DEVICE_PATH := device/oneplus/waffle
+DEVICE_PATH := device/oneplus/caihong
 
 # Building with minimal manifest
 ALLOW_MISSING_DEPENDENCIES                      := true
@@ -88,9 +88,9 @@ BOARD_RAMDISK_USE_LZ4       := true
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED  := true
 BOARD_RECOVERYIMAGE_PARTITION_SIZE      := 0x6400000
 
-BOARD_SUPER_PARTITION_SIZE                  := 14578294784
+BOARD_SUPER_PARTITION_SIZE                  := 15032385536
 BOARD_SUPER_PARTITION_GROUPS                := qti_dynamic_partitions
-BOARD_QTI_DYNAMIC_PARTITIONS_SIZE           := 14574100480
+BOARD_QTI_DYNAMIC_PARTITIONS_SIZE           := 15028191232
 BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_dlkm system_ext product vendor vendor_dlkm odm
 BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST += my_bigball my_carrier my_company my_engineering my_heytap my_manifest my_preload my_product my_region my_stock
 
@@ -122,14 +122,16 @@ AERA_USE_TOOLBOX                := true
 AERA_INCLUDE_ZSTD               := true
 
 # AERA display
+# Caihong's KTZ8866 backlight is 11-bit (max_brightness 2047) and exposes the
+# same panel0-backlight sysfs node as the OnePlus 12.
 AERA_BRIGHTNESS_PATH      := /sys/class/backlight/panel0-backlight/brightness
-AERA_DEFAULT_BRIGHTNESS   := 2048
+AERA_DEFAULT_BRIGHTNESS   := 1024
 AERA_FRAMERATE            := 120
-# Keep Waffle on its standard 120 Hz command-mode timing in recovery. The
-# preferred connector mode is 60 Hz and can enter a very slow panel update
-# path; this is a fixed mode selection, not LTPO/ADFR control.
+# Caihong's CSOT NT36532 dual-DSI DSC panel is a video-mode panel with
+# 30/48/50/60/90/120/144 Hz timings and a 120 Hz preferred connector mode.
+# Pin recovery to the 120 Hz mode instead of letting the UI pick a mode.
 AERA_DRM_FIXED_REFRESH_RATE := 120
-AERA_MAX_BRIGHTNESS       := 4095
+AERA_MAX_BRIGHTNESS       := 2047
 AERA_NO_SCREEN_BLANK      := true
 AERA_SCREEN_BLANK_ON_BOOT := true
 AERA_THEME                := portrait_hdpi
@@ -149,7 +151,7 @@ PLATFORM_VERSION                := 99.87.36
 PLATFORM_VERSION_LAST_STABLE    := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH         := 2099-12-31
 VENDOR_SECURITY_PATCH           := $(PLATFORM_SECURITY_PATCH)
-AERA_DEVICE_VERSION             := OnePlus_12
+AERA_DEVICE_VERSION             := OnePlus_Pad_Pro
 
 # Verified Boot
 BOARD_AVB_ENABLE := true
@@ -169,11 +171,14 @@ AERA_EXTRA_LANGUAGES                      := true
 # AudioPD can come online during SPF's probe window instead of after it expires.
 # AERA resolves every module from the active device images, keeping it matched
 # to the installed kernel.
-AERA_LOAD_VENDOR_MODULES := "goodix_core.ko oplus_chg_v2.ko stm_st54se_gpio.ko nxp-nci.ko adsp_loader_dlkm.ko msm_kgsl.ko"
-AERA_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_plat_ipc_qmi_svc.ko cnss_utils.ko cnss2.ko rfkill.ko cfg80211.ko gsim.ko rmnet_mem.ko ipam.ko qca_cld3_kiwi_v2.ko q6_pdr_dlkm.ko q6_notifier_dlkm.ko snd_event_dlkm.ko gpr_dlkm.ko spf_core_dlkm.ko audpkt_ion_dlkm.ko audio_pkt_dlkm.ko q6_dlkm.ko audio_prm_dlkm.ko pinctrl_lpi_dlkm.ko swr_dlkm.ko swr_ctrl_dlkm.ko slimbus.ko wcd_core_dlkm.ko mbhc_dlkm.ko sdca_registers_dlkm.ko wcd9xxx_dlkm.ko stub_dlkm.ko lpass_cdc_dlkm.ko lpass_cdc_wsa2_macro_dlkm.ko lpass_cdc_wsa_macro_dlkm.ko lpass_cdc_va_macro_dlkm.ko lpass_cdc_rx_macro_dlkm.ko lpass_cdc_tx_macro_dlkm.ko wsa884x_dlkm.ko wsa883x_dlkm.ko wcd937x_dlkm.ko wcd937x_slave_dlkm.ko wcd938x_dlkm.ko wcd938x_slave_dlkm.ko wcd9378_dlkm.ko wcd9378_slave_dlkm.ko wcd939x_dlkm.ko wcd939x_slave_dlkm.ko swr_dmic_dlkm.ko oplus_audio_extend.ko swr_haptics_dlkm.ko oplus_audio_tfa98xx_v6.ko oplus_audio_sipa.ko oplus_audio_sipa_tuning.ko oplus_audio_aw882xx.ko msm_ext_display.ko hdmi_dlkm.ko btpower.ko bt_fm_slim.ko machine_dlkm.ko frpc-adsprpc.ko"
+# Caihong's touch is Novatek NT36532 on SPI (driver "novatek,nf_nt36532"); the
+# dependency chain is spelled out in load order. The OnePlus 12 goodix_core.ko
+# and rfkill.ko do not exist on this device.
+AERA_LOAD_VENDOR_MODULES := "panel_event_notifier.ko oplus_bsp_tp_notify.ko oplus_bsp_tp_custom.ko oplus_bsp_fw_update.ko oplus_bsp_tp_common.ko oplus_bsp_tp_novatek_common.ko oplus_bsp_tp_nt36532_noflash.ko oplus_chg_v2.ko stm_st54se_gpio.ko nxp-nci.ko adsp_loader_dlkm.ko msm_kgsl.ko"
+AERA_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_plat_ipc_qmi_svc.ko cnss_utils.ko cnss2.ko cfg80211.ko gsim.ko rmnet_mem.ko ipam.ko qca_cld3_kiwi_v2.ko q6_pdr_dlkm.ko q6_notifier_dlkm.ko snd_event_dlkm.ko gpr_dlkm.ko spf_core_dlkm.ko audpkt_ion_dlkm.ko audio_pkt_dlkm.ko q6_dlkm.ko audio_prm_dlkm.ko pinctrl_lpi_dlkm.ko swr_dlkm.ko swr_ctrl_dlkm.ko slimbus.ko wcd_core_dlkm.ko mbhc_dlkm.ko sdca_registers_dlkm.ko wcd9xxx_dlkm.ko stub_dlkm.ko lpass_cdc_dlkm.ko lpass_cdc_wsa2_macro_dlkm.ko lpass_cdc_wsa_macro_dlkm.ko lpass_cdc_va_macro_dlkm.ko lpass_cdc_rx_macro_dlkm.ko lpass_cdc_tx_macro_dlkm.ko wsa884x_dlkm.ko wsa883x_dlkm.ko wcd937x_dlkm.ko wcd937x_slave_dlkm.ko wcd938x_dlkm.ko wcd938x_slave_dlkm.ko wcd9378_dlkm.ko wcd9378_slave_dlkm.ko wcd939x_dlkm.ko wcd939x_slave_dlkm.ko swr_dmic_dlkm.ko oplus_audio_extend.ko swr_haptics_dlkm.ko oplus_audio_tfa98xx_v6.ko oplus_audio_sipa.ko oplus_audio_sipa_tuning.ko oplus_audio_aw882xx.ko msm_ext_display.ko hdmi_dlkm.ko btpower.ko bt_fm_slim.ko machine_dlkm.ko frpc-adsprpc.ko"
 AERA_LOAD_VENDOR_MODULES_EXCLUDE_GKI      := true
 AERA_LOAD_PREBUILT_MODULES_AT_FIRST       := true
 AERA_LOAD_VENDOR_BOOT_MODULES             := true
 AERA_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID  := true
-AERA_INPUT_BLACKLIST                      := "hbtp_vm"
+AERA_INPUT_BLACKLIST                      := "touchpanel_kpd touchpanel_pen"
 AERA_INCLUDE_OMAPI                        := true
