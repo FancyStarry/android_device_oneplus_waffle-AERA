@@ -96,19 +96,25 @@ jobs:
 
     - name: Setup environment
       run: |
-        export DEBIAN_FRONTEND=noninteractive
-        sudo apt update && sudo apt upgrade -y
-        sudo apt install repo -y
+        # The root filesystem is packed by maximize-build-space (the build
+        # volume is mounted at GITHUB_WORKSPACE), so avoid apt here.
         git config --global user.name ${{ github.actor }}
         git config --global user.email ${{ github.actor }}@users.noreply.github.com
+        mkdir -p "$GITHUB_WORKSPACE/.ci-bin"
+        curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo \
+          -o "$GITHUB_WORKSPACE/.ci-bin/repo"
+        chmod a+rx "$GITHUB_WORKSPACE/.ci-bin/repo"
+        echo "$GITHUB_WORKSPACE/.ci-bin" >> "$GITHUB_PATH"
+        "$GITHUB_WORKSPACE/.ci-bin/repo" --version
 
     - name: Sync source
       run: |
         repo init -u ${{ github.event.inputs.TWRP_MANIFEST_URL }} -b ${{ github.event.inputs.TWRP_MANIFEST_BRANCH }} --depth=1
         (while true; do echo "Syncing source..."; sleep 60; done) &
         TIP_PID=$!
-        repo sync
-        kill $TIP_PID && exit 0
+        repo sync || { kill $TIP_PID; exit 1; }
+        kill $TIP_PID
+        df -h "$GITHUB_WORKSPACE" || true
 
     - name: Setup bootable_recovery
       run: |
